@@ -1,0 +1,21 @@
+select
+    employee_id,
+    candidate_id,
+    trim(first_name)                         as first_name,
+    trim(last_name)                          as last_name,
+    lower(trim(work_email))                  as work_email,
+    personal_phone,
+    home_address,
+    cast(date_of_birth as date)              as date_of_birth,
+    department,
+    job_title,
+    job_level,
+    location,
+    manager_id,
+    cast(hire_date as date)                  as hire_date,
+    cast(termination_date as date)           as termination_date,
+    termination_reason,
+    termination_date is null                 as is_active,
+    cast(base_salary as decimal(12, 2))      as base_salary,
+    updated_at
+from {{ source('raw', 'employees') }}

@@ -1,0 +1,7 @@
+# Pinned to the versions this project was built and tested with.
+# dbt-core 2.x is a different engine; stay on 1.x.
+dbt-core==1.12.8
+dbt-duckdb==1.12.0
+duckdb==2.0.1
+faker==40.69.0
+pandas==3.0.5

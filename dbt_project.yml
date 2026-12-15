@@ -1,0 +1,37 @@
+name: people_data_platform
+version: "1.0.0"
+config-version: 2
+profile: people_data_platform
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # k-anonymity threshold: any aggregate cell describing fewer people than this is suppressed
+  min_group_size: 5
+  # salt for one-way hashing of identifiers (override in prod via env var / secrets manager)
+  pii_hash_salt: "{{ env_var('PII_HASH_SALT', 'local-dev-salt-not-secret') }}"
+
+models:
+  people_data_platform:
+    +materialized: table
+    staging:
+      +schema: staging
+      +materialized: view
+      +tags: ["contains_pii"]
+    marts:
+      core:
+        +schema: core
+      recruiting:
+        +schema: recruiting
+      hr_restricted:
+        +schema: hr_restricted
+        +tags: ["contains_pii", "restricted"]
+      analytics:
+        +schema: analytics
+
+flags:
+  send_anonymous_usage_stats: false

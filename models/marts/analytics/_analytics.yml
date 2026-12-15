@@ -1,0 +1,36 @@
+version: 2
+
+# Analytics tier: aggregates only, safe for dashboards / broad sharing.
+# Every model is tested for k-anonymity (no visible cell describes < min_group_size people).
+models:
+  - name: agg_hiring_funnel
+    description: Funnel conversion by applied quarter and candidate source.
+    group: people_platform
+    access: public
+    tests:
+      - k_anonymous: {arguments: {count_column: applications}}
+      - unique_combination: {arguments: {columns: [applied_quarter, candidate_source]}}
+
+  - name: agg_time_to_hire
+    description: Median / p90 time-to-hire by department and hire quarter.
+    group: people_platform
+    access: public
+    tests:
+      - k_anonymous: {arguments: {count_column: hires}}
+
+  - name: agg_attrition
+    description: Quarterly attrition (total + voluntary) by department.
+    group: people_platform
+    access: public
+    tests:
+      - k_anonymous: {arguments: {count_column: avg_headcount}}
+
+  - name: agg_comp_bands
+    description: P25/median/P75 base salary by department x level (active employees).
+    group: people_platform
+    access: public
+    tests:
+      - k_anonymous: {arguments: {count_column: headcount}}
+    columns:
+      - name: median_base_salary
+        tests: [non_negative]

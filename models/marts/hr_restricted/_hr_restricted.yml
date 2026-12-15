@@ -1,0 +1,16 @@
+version: 2
+models:
+  - name: dim_employees_restricted
+    description: Full employee record including direct PII and compensation. HR roles only.
+    group: hr
+    access: private   # dbt will refuse any ref() from outside the hr group
+    columns:
+      - name: employee_id
+        tests: [unique, not_null]
+  - name: fct_offer_compensation
+    description: Offer compensation details. Total Rewards only.
+    group: hr
+    access: private
+    columns:
+      - name: offer_id
+        tests: [unique, not_null]

@@ -1,0 +1,12 @@
+version: 2
+models:
+  - name: rpt_candidate_pipeline
+    description: Active pipeline for recruiters. Names shown, contact masked, no comp or feedback text.
+    group: recruiting
+    access: protected
+    columns:
+      - name: application_id
+        tests: [unique, not_null]
+      - name: candidate_email_masked
+        tests:
+          - not_null

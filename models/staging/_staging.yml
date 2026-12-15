@@ -1,0 +1,106 @@
+version: 2
+
+# Column-level data classification lives in `meta.pii`:
+#   direct    -> identifies a person on its own (name, email, phone, address, DOB)
+#   sensitive -> not identifying alone but confidential (comp, termination reason, free-text feedback)
+# tests/assert_no_pii_outside_restricted.sql enforces that `direct` columns never leave
+# staging/hr_restricted/recruiting.
+
+models:
+  - name: stg_employees
+    description: Cleaned HRIS worker records.
+    columns:
+      - name: employee_id
+        tests: [unique, not_null]
+      - name: first_name
+        meta: {pii: direct}
+      - name: last_name
+        meta: {pii: direct}
+      - name: work_email
+        meta: {pii: direct}
+        tests: [unique, not_null]
+      - name: personal_phone
+        meta: {pii: direct}
+      - name: home_address
+        meta: {pii: direct}
+      - name: date_of_birth
+        meta: {pii: direct}
+      - name: base_salary
+        meta: {pii: sensitive}
+        tests: [not_null]
+      - name: termination_reason
+        meta: {pii: sensitive}
+      - name: job_level
+        tests:
+          - accepted_values: {arguments: {values: ["L3", "L4", "L5", "L6", "L7"]}}
+      - name: manager_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_employees'), field: employee_id}}
+
+  - name: stg_candidates
+    columns:
+      - name: candidate_id
+        tests: [unique, not_null]
+      - name: first_name
+        meta: {pii: direct}
+      - name: last_name
+        meta: {pii: direct}
+      - name: email
+        meta: {pii: direct}
+        tests: [unique]
+      - name: phone
+        meta: {pii: direct}
+      - name: linkedin_url
+        meta: {pii: direct}
+      - name: candidate_source
+        tests:
+          - accepted_values: {arguments: {values: ["Inbound", "LinkedIn", "Sourced", "Referral", "Agency"]}}
+
+  - name: stg_requisitions
+    columns:
+      - name: requisition_id
+        tests: [unique, not_null]
+
+  - name: stg_applications
+    columns:
+      - name: application_id
+        tests: [unique, not_null]
+      - name: candidate_id
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_candidates'), field: candidate_id}}
+      - name: requisition_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_requisitions'), field: requisition_id}}
+      - name: application_status
+        tests:
+          - accepted_values: {arguments: {values: ["Active", "Rejected", "Hired"]}}
+
+  - name: stg_interviews
+    columns:
+      - name: interview_id
+        tests: [unique, not_null]
+      - name: application_id
+        tests:
+          - relationships: {arguments: {to: ref('stg_applications'), field: application_id}}
+      - name: score
+        tests:
+          - accepted_values: {arguments: {values: [1, 2, 3, 4], quote: false}}
+      - name: feedback_notes
+        meta: {pii: sensitive}
+
+  - name: stg_offers
+    columns:
+      - name: offer_id
+        tests: [unique, not_null]
+      - name: application_id
+        tests:
+          - unique
+          - relationships: {arguments: {to: ref('stg_applications'), field: application_id}}
+      - name: base_salary
+        meta: {pii: sensitive}
+      - name: sign_on_bonus
+        meta: {pii: sensitive}
+      - name: offer_status
+        tests:
+          - accepted_values: {arguments: {values: ["Accepted", "Declined"]}}

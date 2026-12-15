@@ -1,0 +1,12 @@
+version: 2
+
+# dbt model governance: each access tier is owned by a group.
+# hr_restricted models are `access: private`, so dbt itself will refuse to compile
+# any model outside the HR group that tries to ref() them.
+groups:
+  - name: people_platform
+    owner: {name: People Data Platform, email: people-data@example-corp.com}
+  - name: recruiting
+    owner: {name: Recruiting Ops, email: recruiting-ops@example-corp.com}
+  - name: hr
+    owner: {name: HR / Total Rewards, email: total-rewards@example-corp.com}

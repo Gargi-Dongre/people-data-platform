@@ -1,0 +1,23 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw extracts landed from the ATS (Greenhouse/Ashby-style) and HRIS (Workday-style).
+    schema: raw
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    tables:
+      - name: employees
+        description: HRIS worker records. Contains direct PII and compensation.
+      - name: requisitions
+        description: Open/filled headcount requisitions from the ATS.
+      - name: candidates
+        description: ATS candidate profiles. Contains direct PII.
+      - name: applications
+        description: One row per candidate applying to a requisition.
+      - name: interviews
+        description: Interview events with scorecards. feedback_notes is free text and may contain PII.
+      - name: offers
+        description: Offers extended to candidates, including compensation.

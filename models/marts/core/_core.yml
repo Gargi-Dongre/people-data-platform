@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: dim_employees
+    description: Pseudonymized employee dimension for org-wide analytics. No direct PII, no compensation.
+    group: people_platform
+    access: public
+    config:
+      contract: {enforced: true}
+    columns:
+      - {name: employee_key, data_type: varchar, tests: [unique, not_null]}
+      - {name: manager_key, data_type: varchar}
+      - {name: department, data_type: varchar, tests: [not_null]}
+      - {name: job_title, data_type: varchar}
+      - {name: job_level, data_type: varchar}
+      - {name: location, data_type: varchar}
+      - {name: hire_month, data_type: date}
+      - {name: termination_month, data_type: date}
+      - name: termination_type
+        data_type: varchar
+        tests:
+          - accepted_values: {arguments: {values: ["Voluntary", "Involuntary"]}}
+      - {name: is_active, data_type: boolean}
+      - {name: tenure_days, data_type: bigint}
+      - {name: hired_via_ats, data_type: boolean}
+
+  - name: fct_applications
+    description: Application-grain recruiting funnel fact. Candidate identity pseudonymized; no comp.
+    group: people_platform
+    access: public
+    columns:
+      - name: application_id
+        tests: [unique, not_null]
+      - name: candidate_key
+        tests: [not_null]
+      - name: days_to_hire
+        tests:
+          - non_negative
+
+  - name: fct_interviews
+    description: Interview events with scores; free-text feedback intentionally excluded.
+    group: people_platform
+    access: public
+    columns:
+      - name: interview_id
+        tests: [unique, not_null]
